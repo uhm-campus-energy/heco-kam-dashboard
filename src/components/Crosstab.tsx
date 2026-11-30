@@ -109,7 +109,8 @@ type AnnualLine = {
   total: number;
 };
 
-export function AnnualCampus({ rows }: { rows: BillRow[] }) {
+export function AnnualCampus({ rows, metric = "kwh" }: { rows: BillRow[]; metric?: "kwh" | "amount" }) {
+  const fmt = metric === "amount" ? formatMoney : formatKwh;
   const groups = useMemo(() => {
     const map = new Map<string, AnnualLine>();
     for (const row of rows) {
@@ -117,7 +118,7 @@ export function AnnualCampus({ rows }: { rows: BillRow[] }) {
       if (!location) continue;
       const id = `${location}\0${row.customer}\0${row.other}`;
       const line = map.get(id) ?? { location, customer: row.customer, other: row.other, total: 0 };
-      line.total += row.kwh;
+      line.total += row[metric];
       map.set(id, line);
     }
     const lines = [...map.values()].filter((line) => line.total !== 0);
@@ -133,7 +134,7 @@ export function AnnualCampus({ rows }: { rows: BillRow[] }) {
       }
     }
     return grouped;
-  }, [rows]);
+  }, [rows, metric]);
 
   return (
     <div className="table-scroll">
@@ -143,7 +144,7 @@ export function AnnualCampus({ rows }: { rows: BillRow[] }) {
             <th className="col-campus">Campus Affiliation</th>
             <th className="col-customer">Customer Name</th>
             <th className="col-other">Other Identifier</th>
-            <th className="num" />
+            <th className="num">{metric === "amount" ? "Amount" : "Billed Usage kWh"}</th>
           </tr>
         </thead>
         <tbody>
@@ -158,19 +159,19 @@ export function AnnualCampus({ rows }: { rows: BillRow[] }) {
                   ) : null}
                   <td className="col-customer" title={line.customer}>{line.customer}</td>
                   <td className="col-other" title={line.other}>{line.other}</td>
-                  <td className="num">{formatKwh(line.total)}</td>
+                  <td className="num">{fmt(line.total)}</td>
                 </tr>
               ))}
               <tr key={`${group.location}-total`} className="total">
                 <td className="col-customer">Total</td>
                 <td />
-                <td className="num">{formatKwh(group.total)}</td>
+                <td className="num">{fmt(group.total)}</td>
               </tr>
             </Fragment>
           ))}
           <tr className="total">
             <td colSpan={3}>Grand Total</td>
-            <td className="num">{formatKwh(groups.reduce((sum, group) => sum + group.total, 0))}</td>
+            <td className="num">{fmt(groups.reduce((sum, group) => sum + group.total, 0))}</td>
           </tr>
         </tbody>
       </table>

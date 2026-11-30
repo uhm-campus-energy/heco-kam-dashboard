@@ -161,9 +161,7 @@ export function App() {
             <Crosstab rows={filtered} metric="amount" includeContract monthly />
           ) : null}
           {tab === "campus-kwh" ? <AnnualCampus rows={annualRows} /> : null}
-          {tab === "campus-amount" ? (
-            <Crosstab rows={filtered} metric="amount" includeContract={false} monthly={false} />
-          ) : null}
+          {tab === "campus-amount" ? <AnnualCampus rows={filtered} metric="amount" /> : null}
           {tab === "bar-wo-manoa" ? <CampusBar rows={withoutManoaRows} /> : null}
           {tab === "bar-manoa" ? <ManoaStack rows={manoaRows} /> : null}
           {tab === "fy-over-fy-campus" ? <FyOverFyChart rows={fyCampusRows} /> : null}
