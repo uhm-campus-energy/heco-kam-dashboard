@@ -152,6 +152,41 @@ export function kwhByLocationCustomer(rows: BillRow[]): {
   return { locations, series };
 }
 
+export const FY_MONTHS = ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun"] as const;
+
+export const FY_LINE_COLORS: Record<string, string> = {
+  fy22: "#4e79a7",
+  fy23: "#59a14f",
+  fy24: "#e15759",
+  fy25: "#76b7b2",
+  fy26: "#f28e2b",
+  fy27: "#b07aa1",
+};
+
+export const FY_CAMPUS_OPTIONS = ["Null", ...MANOA_LOCATIONS];
+
+export function fyOverFy(rows: BillRow[]): {
+  months: string[];
+  series: { fy: string; values: number[] }[];
+} {
+  const byFy = new Map<string, number[]>();
+  for (const row of rows) {
+    const mon = row.month.split(" ")[0];
+    const index = FY_MONTHS.indexOf(mon as (typeof FY_MONTHS)[number]);
+    if (index < 0) continue;
+    let values = byFy.get(row.fy);
+    if (!values) {
+      values = FY_MONTHS.map(() => 0);
+      byFy.set(row.fy, values);
+    }
+    values[index] += row.kwh;
+  }
+  const series = [...byFy.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([fy, values]) => ({ fy, values }));
+  return { months: [...FY_MONTHS], series };
+}
+
 export function trendByContract(rows: BillRow[]): {
   months: { key: string; label: string }[];
   series: { contract: string; values: number[] }[];

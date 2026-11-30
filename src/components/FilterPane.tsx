@@ -6,6 +6,9 @@ type Props = {
   showContracts?: boolean;
   yearMode?: "multi" | "single";
   yearOnly?: boolean;
+  campusMode?: "multi" | "single";
+  hideCustomers?: boolean;
+  yearLegend?: { fy: string; color: string }[];
   campuses?: string[];
   contracts: string[];
   onToggle: (key: "fiscalYears" | "campuses" | "customers" | "contracts", value: string | "ALL") => void;
@@ -24,7 +27,9 @@ function Group({
   onToggle: (value: string | "ALL") => void;
   single?: boolean;
 }) {
-  const allOn = selected !== null && values.length > 0 && values.every((v) => selected.has(v));
+  const allOn = single
+    ? selected !== null && selected.size === 0
+    : selected !== null && values.length > 0 && values.every((v) => selected.has(v));
   return (
     <>
       <h2>{title}</h2>
@@ -54,9 +59,22 @@ function Group({
   );
 }
 
-export function FilterPane({ data, filters, showContracts, yearMode, yearOnly, campuses, contracts, onToggle }: Props) {
+export function FilterPane({
+  data,
+  filters,
+  showContracts,
+  yearMode,
+  yearOnly,
+  campusMode,
+  hideCustomers,
+  yearLegend,
+  campuses,
+  contracts,
+  onToggle,
+}: Props) {
   return (
     <aside className="filters">
+      <div className="filter-scroll">
       <Group
         title="Fiscal Year"
         values={data.fiscalYears}
@@ -69,10 +87,11 @@ export function FilterPane({ data, filters, showContracts, yearMode, yearOnly, c
           title="Campus Affiliation"
           values={campuses ?? data.campuses}
           selected={filters.campuses}
+          single={campusMode === "single"}
           onToggle={(v) => onToggle("campuses", v)}
         />
       )}
-      {yearOnly ? null : (
+      {yearOnly || hideCustomers ? null : (
         <Group
           title="Customer Name"
           values={data.customers}
@@ -80,13 +99,27 @@ export function FilterPane({ data, filters, showContracts, yearMode, yearOnly, c
           onToggle={(v) => onToggle("customers", v)}
         />
       )}
-      {!yearOnly && showContracts ? (
+      {!yearOnly && !hideCustomers && showContracts ? (
         <Group
           title="Contract"
           values={contracts}
           selected={filters.contracts ?? new Set(contracts)}
           onToggle={(v) => onToggle("contracts", v)}
         />
+      ) : null}
+      </div>
+      {yearLegend && yearLegend.length > 0 ? (
+        <>
+          <h2>Fiscal Year</h2>
+          <div className="swatch-legend">
+            {yearLegend.map((item) => (
+              <div key={item.fy} className="swatch-row">
+                <span className="swatch" style={{ background: item.color }} />
+                {item.fy}
+              </div>
+            ))}
+          </div>
+        </>
       ) : null}
     </aside>
   );

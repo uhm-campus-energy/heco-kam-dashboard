@@ -1,7 +1,9 @@
 import { useEffect, useRef } from "react";
 import Plotly from "plotly.js-dist-min";
 import {
+  FY_LINE_COLORS,
   TABLEAU_COLORS,
+  fyOverFy,
   kwhByLocationCustomer,
   trendByContract,
 } from "../lib/aggregate";
@@ -113,6 +115,48 @@ export function ManoaStack({ rows }: PlotProps) {
           traceorder: "normal" as const,
         },
         margin: { t: 10, r: 230, b: 130, l: 70 },
+      },
+    }),
+    [rows],
+  );
+  return <div className="chart-wrap" ref={ref} />;
+}
+
+export function FyOverFyChart({ rows }: PlotProps) {
+  const { months, series } = fyOverFy(rows);
+  const ref = usePlot(
+    () => ({
+      data: series.map((s) => ({
+        type: "scatter",
+        mode: "lines",
+        name: s.fy,
+        x: months.map((_, i) => i),
+        y: s.values,
+        line: { color: FY_LINE_COLORS[s.fy] ?? "#888", width: 2 },
+        hovertemplate: `${s.fy}<br>%{customdata}<br>%{y:,.0f} kWh<extra></extra>`,
+        customdata: months,
+      })),
+      layout: {
+        xaxis: {
+          tickmode: "array",
+          tickvals: months.map((_, i) => i),
+          ticktext: months,
+          range: [-0.7, months.length - 0.3],
+          showgrid: false,
+          zeroline: false,
+        },
+        yaxis: {
+          title: "Billed Usage kWh",
+          tickformat: "~s",
+          separatethousands: true,
+          rangemode: "tozero",
+          dtick: 1_000_000,
+          gridcolor: "#e6e6e6",
+          zeroline: false,
+          automargin: true,
+        },
+        showlegend: false,
+        margin: { t: 16, r: 24, b: 48, l: 72 },
       },
     }),
     [rows],

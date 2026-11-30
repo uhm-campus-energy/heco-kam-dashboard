@@ -34,6 +34,7 @@ export type TabId =
   | "campus-amount"
   | "bar-wo-manoa"
   | "bar-manoa"
+  | "fy-over-fy-campus"
   | "trend";
 
 export type LeafRow = {
